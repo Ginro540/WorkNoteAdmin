@@ -187,9 +187,9 @@ html { scroll-behavior: smooth; }
 
   <main>
     <header class="doc">
-      <p class="eyebrow">仕様書 初版（案）</p>
+      <p class="eyebrow">仕様書 第2版（案）</p>
       <h1>ワークノート管理（管理者用アプリ）仕様書</h1>
-      <p class="meta"><span>作成日 <b>2026-10-26</b></span><span>アプリ名 <b>ワークノート管理</b></span><span>対象 <b>Web（iPad・Mac・PC）</b></span><span>バックエンド <b>Firebase（従業員アプリと共用）</b></span></p>
+      <p class="meta"><span>作成日 <b>2026-10-26</b></span><span>更新日 <b>2026-12-02</b></span><span>アプリ名 <b>ワークノート管理</b></span><span>対象 <b>Web（iPad・Mac・PC）</b></span><span>バックエンド <b>Firebase（従業員アプリと共用）</b></span></p>
     </header>
 
     <section id="overview">
@@ -202,9 +202,10 @@ html { scroll-behavior: smooth; }
           <ul>
             <li>Web アプリ（iPad・Mac・Windows のブラウザ）</li>
             <li>iPad・Mac 用の専用アプリ（WebView で表示）</li>
-            <li>承認（日報・経費・打刻の修正申請）</li>
+            <li>承認（日報・経費・打刻の修正申請・休暇）</li>
+            <li>出勤状況（全員の今日の打刻の状況と場所）</li>
             <li>全員の勤怠の確認、打刻の直接修正・追加・削除</li>
-            <li>マスタの管理（従業員・勤務先・休業日・日報の項目・経費の区分・会社の設定）</li>
+            <li>マスタの管理（従業員・勤務先・休業日・日報の項目・経費の区分・会社の設定）、従業員の退職</li>
             <li>見積書の作成と PDF の出力・共有</li>
           </ul>
         </div>
@@ -264,7 +265,7 @@ html { scroll-behavior: smooth; }
       <h2><span class="no">03</span>ログインと権限</h2>
       <ul>
         <li>従業員アプリと同じメールアドレスとパスワードでログインします。一度ログインすれば、次からは自動でログイン状態になります。</li>
-        <li>ログイン後に <code>users/{uid}.role</code> を確認し、<code>admin</code> でなければ「管理者のアカウントではありません」と表示します。この画面ではログアウトだけができます。</li>
+        <li>ログイン後に <code>users/{uid}.role</code> を確認し、<code>admin</code> でないとき、または退職にした人（<code>retiredAt</code> がある）のときは「管理者のアカウントではありません」と表示します。この画面ではログアウトだけができます。</li>
         <li>パスワードを忘れたときは、ログイン画面から再設定メールを送れます。</li>
         <li>管理者のアカウントは、管理者アプリの「従業員」画面で権限を「管理者」にして作ります。最初の1人は、従業員アプリのスクリプト（<code>npm run create-user -- &lt;email&gt; '&lt;password&gt;' '&lt;名前&gt;' admin</code>）で発行します。</li>
       </ul>
@@ -288,13 +289,15 @@ html { scroll-behavior: smooth; }
           <thead><tr><th>メニュー</th><th>一覧</th><th>詳細・操作</th></tr></thead>
           <tbody>
             <tr><td>—</td><td>ログイン</td><td>メールアドレス・パスワード、パスワードの再設定</td></tr>
-            <tr><td><b>ホーム</b></td><td>承認待ちの件数：提出済みの日報、申請済みの経費、申請中の修正申請。前日までの退勤漏れの件数</td><td>件数をタップするとその一覧に移る</td></tr>
+            <tr><td><b>ホーム</b></td><td>今日の出勤状況の人数（勤務中・退勤・打刻漏れ・未出勤・休暇）。承認待ちの件数：提出済みの日報、申請済みの経費、申請中の修正申請、申請中の休暇。今月・前月の退勤漏れ（修正申請がないもの）</td><td>件数をタップするとその一覧に、退勤漏れの日付をタップするとその日の勤怠に移る</td></tr>
+            <tr><td><b>出勤状況</b></td><td>在籍している全員の今日の状態・出勤と退勤の時刻・経過と実働・最後に打刻した場所・日報の提出。打刻があると自動で更新</td><td>場所から地図を開く</td></tr>
             <tr><td><b>日報</b></td><td>状態（提出済み／承認済み／下書き／すべて）、月、従業員で絞り込み。日付の新しい順</td><td>項目・写真・修正履歴の表示。承認、差し戻し（理由）</td></tr>
             <tr><td><b>経費</b></td><td>状態・月・従業員・区分で絞り込み。月の合計と、従業員ごと・区分ごとの合計</td><td>領収書の画像・OCR テキスト・各項目の表示。承認、差し戻し（理由）</td></tr>
             <tr><td><b>修正申請</b></td><td>申請中／処理済み（承認・却下・取り消し）。古い順</td><td>申請内容、今の打刻と承認後の打刻の比較。承認、却下（理由）</td></tr>
+            <tr><td><b>休暇</b></td><td>申請中／承認／却下／取り消し／すべて、月・従業員で絞り込み。まとめて申請した日は1行にまとめる</td><td>承認（まとめて承認）、却下（理由）、承認済みの取り消し（理由）、管理者による登録</td></tr>
             <tr><td><b>勤怠</b></td><td>月を選び、全員の集計（出勤日数・実働・時間外・退勤漏れ・申請中）。従業員を選ぶとその人の日ごとの一覧</td><td>その日の打刻・場所・地図・集計・日報。打刻の修正・追加・削除</td></tr>
             <tr><td><b>見積書</b></td><td>番号・件名・宛先・合計・発行日。件名・宛先で検索</td><td>作成・編集・複製、PDF のプレビュー、保存・共有</td></tr>
-            <tr><td rowspan="7"><b>マスタ</b></td><td>従業員</td><td>一覧、追加、名前・権限の変更、パスワード再設定メールの送信</td></tr>
+            <tr><td rowspan="7"><b>マスタ</b></td><td>従業員</td><td>一覧、追加、名前・権限の変更、パスワード再設定メールの送信、退職にする・取り消す</td></tr>
             <tr><td>勤務先</td><td>追加、編集、使う／使わないの切り替え、並べ替え</td></tr>
             <tr><td>休業日</td><td>年ごとの祝日・会社の休業日の追加・削除</td></tr>
             <tr><td>日報の項目</td><td>項目の追加、名前・必須・並び順の変更</td></tr>
@@ -550,7 +553,7 @@ html { scroll-behavior: smooth; }
         <table>
           <thead><tr><th>コレクション</th><th>管理者が書くフィールド</th></tr></thead>
           <tbody>
-            <tr><td>users/{uid}</td><td>作成時：displayName, email, role, createdAt。変更時：displayName, role</td></tr>
+            <tr><td>users/{uid}</td><td>作成時：displayName, email, role, createdAt。変更時：displayName, role。退職：<b>retiredAt, retiredBy, retireDate, retireReason</b>（新しいフィールド。取り消すときは4つとも消す）</td></tr>
             <tr><td>attendancePunches/{id}</td><td>修正時：punchedAt, corrected, originalPunchedAt, correctionId（申請からの修正）, <b>correctedBy, correctedAt, correctionReason</b>（新しいフィールド）。追加時：従業員の打刻と同じ形で <code>corrected: true</code>、<code>locationStatus: "unavailable"</code></td></tr>
             <tr><td>attendanceCorrections/{id}</td><td>承認・却下：status, reviewedBy, reviewedAt, <b>rejectReason</b>（新しいフィールド）。管理者が代わりに作る「休憩を取れなかった」：<b>createdBy</b>（新しいフィールド）</td></tr>
             <tr><td>dailyReports/{id}</td><td>status, <b>approvedBy, approvedAt, returnReason, returnedBy, returnedAt</b>（新しいフィールド）</td></tr>
@@ -564,6 +567,7 @@ html { scroll-behavior: smooth; }
         <table>
           <thead><tr><th>コレクション</th><th>中身</th><th>主なフィールド</th></tr></thead>
           <tbody>
+            <tr><td>leaveRequests/{id}</td><td>休暇（1日1件。従業員アプリが申請し、管理者が承認する。<code>docs/従業員アプリ指示書_休暇.md</code>）</td><td>userId, date, month, kind（paid | paidAm | paidPm | special | absence）, reason, groupId, status（pending | approved | rejected | cancelled）, createdAt, cancelledAt, reviewedBy, reviewedAt, rejectReason, createdBy（管理者が登録したとき）, cancelledBy, cancelReason（管理者が取り消したとき）</td></tr>
             <tr><td>punchDeletions/{id}</td><td>管理者が削除した打刻の記録</td><td>punchId, punch（削除前の内容すべて）, userId, workDate, reason, deletedBy, deletedAt</td></tr>
             <tr><td>estimates/{id}</td><td>見積書</td><td>number, status（draft | issued）, title, clientName, clientHonorific（御中 | 様）, siteId, siteName, siteAddress, issueDate, validUntil, items[{name, quantity, unit, unitPrice, amount}], taxRate, subtotal, tax, total, notes, staffName, createdBy, createdAt, updatedAt</td></tr>
             <tr><td>settings/estimateIssuer</td><td>見積書の発行元</td><td>companyName, postalCode, address, phone, fax, email, invoiceNumber</td></tr>
@@ -581,16 +585,18 @@ html { scroll-behavior: smooth; }
         <table>
           <thead><tr><th>コレクション</th><th>管理者に足す許可</th></tr></thead>
           <tbody>
-            <tr><td>users</td><td>create：role が employee か admin、決まったフィールドだけ。update：displayName と role だけ、自分の role は変えられない</td></tr>
+            <tr><td>users</td><td>create：role が employee か admin、決まったフィールドだけ。update：displayName と role だけ、自分の role は変えられない。退職：retiredAt・retiredBy・retireDate・retireReason だけを付ける・消す、自分は退職にできない</td></tr>
             <tr><td>attendancePunches</td><td>create：<code>corrected == true</code>、kind・時刻・勤務日の形が正しいこと。update：時刻と修正の記録のフィールドだけ（userId・workDate・kind・位置は変えられない）。delete：同じ1回の書き込みの中で punchDeletions に記録を作るときだけ</td></tr>
             <tr><td>attendanceCorrections</td><td>update：申請中から承認／却下への変更、<code>reviewedBy</code> が自分。create：承認済みの「休憩を取れなかった」だけ（<code>createdBy</code>・<code>reviewedBy</code> が自分）</td></tr>
             <tr><td>dailyReports</td><td>update：提出済みから承認、提出済み・承認済みから下書き（差し戻し）。状態と承認・差し戻しの記録のフィールドだけ</td></tr>
             <tr><td>expenses</td><td>update：申請済みから承認、申請済み・承認済みから差し戻し。状態と承認・差し戻しの記録のフィールドだけ</td></tr>
+            <tr><td>leaveRequests</td><td>update：申請中から承認／却下（却下は理由が必須、<code>reviewedBy</code> が自分）、承認済みから取り消し（理由が必須、<code>cancelledBy</code> が自分）。create：承認済みの休暇だけ（<code>createdBy</code>・<code>reviewedBy</code> が自分）。delete はできない。本人は申請（申請中で作る）と申請中の取り消しだけ。有給は理由なしでもよく、特別休暇・欠勤は理由が必須</td></tr>
             <tr><td>punchDeletions</td><td>create と read だけ（変更・削除はできない）</td></tr>
             <tr><td>estimates</td><td>read・create・update。delete は下書きだけ</td></tr>
           </tbody>
         </table>
       </div>
+      <p><b>退職</b>：退職にした人（<code>users/{uid}.retiredAt</code> がある人）と、<code>users/{uid}</code> がない人は、自分の <code>users/{uid}</code> を読むこと以外のすべての読み書きができません（従業員・管理者とも。ルールの <code>isActive()</code>）。</p>
       <p>反映する前に、従業員用ルールとの差分を確認します。反映は <code>firebase deploy --only firestore:rules</code> で行います。Storage のルールは変えません。今のルールでも、管理者は画像を読めます。</p>
     </section>
 
@@ -635,7 +641,7 @@ html { scroll-behavior: smooth; }
       </ul>
     </section>
 
-    <footer>ワークノート管理（管理者用アプリ）仕様書 初版（案）（2026-10-26）</footer>
+    <footer>ワークノート管理（管理者用アプリ）仕様書 第2版（案）（2026-12-02 更新。初版 2026-10-26）</footer>
   </main>
 </div>
 
