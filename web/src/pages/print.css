@@ -1,4 +1,4 @@
-/* 見積書（A4 縦）。画面では紙のように表示し、印刷では紙いっぱいに出す */
+/* 印刷用の画面（見積書・勤務表、A4 縦）。画面では紙のように表示し、印刷では紙いっぱいに出す */
 @page { size: A4 portrait; margin: 14mm 14mm 16mm; }
 
 .print-root { background: #e9ecef; min-height: 100%; padding-bottom: 32px; }
@@ -49,10 +49,40 @@
 .est-notes .label { font-weight: 600; margin-bottom: 2px; }
 .sheet .pre { white-space: pre-wrap; }
 
+/* 勤務表 */
+.sheet.att-sheet { font-family: "Hiragino Sans", "Yu Gothic", "Noto Sans JP", sans-serif; font-size: 8.5pt; line-height: 1.35; padding: 12mm; }
+.att-head { display: flex; justify-content: space-between; align-items: flex-end; border-bottom: 2px solid #111; padding-bottom: 4px; }
+.att-head h1 { margin: 0; font-size: 17pt; letter-spacing: .25em; font-weight: 600; }
+.att-month { font-size: 11pt; margin-top: 2px; }
+.att-month span { font-size: 9pt; color: #444; }
+.att-meta { text-align: right; font-size: 9pt; line-height: 1.5; }
+.att-name { font-size: 13pt; font-weight: 600; }
+
+.att-totals { border-collapse: collapse; margin: 4mm 0 3mm; font-size: 9pt; }
+.att-totals th, .att-totals td { border: 1px solid #555; padding: 2px 8px; text-align: center; min-width: 18mm; }
+.att-totals th { background: #f1f3f5; font-weight: 600; font-size: 8pt; }
+.att-totals td { font-variant-numeric: tabular-nums; font-weight: 600; }
+
+.att-days { width: 100%; border-collapse: collapse; table-layout: fixed; }
+.att-days th, .att-days td { border: 1px solid #777; padding: 1.5px 4px; height: 5.2mm; }
+.att-days thead th { background: #f1f3f5; font-weight: 600; text-align: center; }
+.att-days th.date { width: 20mm; } .att-days th.status { width: 24mm; } .att-days th.memo { width: auto; }
+.att-days thead th:not(.date):not(.status):not(.memo) { width: 11.5mm; }
+.att-days td.num { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.att-days td.strong { font-weight: 600; }
+.att-days td.status { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.att-days td.status.alert { color: #c92a2a; font-weight: 600; }
+.att-days td.memo { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-size: 7.5pt; }
+.att-days tr.off td:not(.date) { color: #666; }
+.att-days td.sat { color: #1c5fb8; } .att-days td.sun { color: #c92a2a; }
+.att-days tfoot th { text-align: right; background: #f8f9fa; }
+.att-days tfoot td { font-weight: 700; }
+.att-note { margin: 2mm 0 0; font-size: 7.5pt; color: #444; }
+
 @media print {
   html, body, #root { height: auto; background: #fff; }
   .print-root { background: #fff; padding: 0; }
   .print-toolbar { display: none !important; }
   .sheet { width: auto; min-height: 0; margin: 0; padding: 0; box-shadow: none; }
-  .est-items tr { break-inside: avoid; }
+  .est-items tr, .att-days tr { break-inside: avoid; }
 }

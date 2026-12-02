@@ -1,4 +1,3 @@
-import { useEffect } from 'react'
 import { useNavigate, useParams } from 'react-router-dom'
 import { Button, Group, Text } from '@mantine/core'
 import { doc } from 'firebase/firestore'
@@ -7,13 +6,8 @@ import { useDocument } from '../data/firestore'
 import { useData } from '../data/session'
 import { parseEstimate, yen } from '../data/models'
 import { Loading } from '../ui/common'
+import { printPDF, useDocumentTitle } from '../ui/print'
 import './print.css'
-
-declare global {
-  interface Window {
-    webkit?: { messageHandlers?: { printPDF?: { postMessage: (v: unknown) => void } } }
-  }
-}
 
 const jpDate = (key: string) => {
   const [y, m, d] = key.split('-').map(Number)
@@ -27,25 +21,11 @@ export function EstimatePrintPage() {
   const { issuer } = useData()
   const { data: e, loading } = useDocument(doc(db, 'estimates', id), `estimate-${id}`, parseEstimate)
 
-  useEffect(() => {
-    if (!e) return
-    // 印刷・PDF のファイル名に使われる
-    const prev = document.title
-    document.title = `見積書_${e.number}_${e.clientName}`
-    return () => {
-      document.title = prev
-    }
-  }, [e])
+  useDocumentTitle(e ? `見積書_${e.number}_${e.clientName}` : null)
 
   if (loading) return <Loading />
   if (!e) return <Text p="xl">見積書が見つかりません</Text>
 
-  const print = () => {
-    // iPad・Mac の専用アプリ（WKWebView）では、アプリ側で PDF を作って共有シートを出す
-    const native = window.webkit?.messageHandlers?.printPDF
-    if (native) native.postMessage({ fileName: `${document.title}.pdf` })
-    else window.print()
-  }
   // 明細は最低8行を表に出す（空の行で埋める）
   const blankRows = Math.max(0, 8 - e.items.length)
 
@@ -58,7 +38,7 @@ export function EstimatePrintPage() {
         <Text size="sm" c="dimmed">
           「印刷・PDF」から「PDF として保存」や共有ができます
         </Text>
-        <Button onClick={print}>印刷・PDF</Button>
+        <Button onClick={printPDF}>印刷・PDF</Button>
       </Group>
       <div className="sheet">
         <header className="est-head">

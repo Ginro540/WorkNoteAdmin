@@ -1,7 +1,7 @@
 import { Suspense, lazy, useEffect, useMemo, useState } from 'react'
 import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom'
 import { ActionIcon, Alert, Badge, Button, Card, Chip, Drawer, Group, Menu, Modal, NumberInput, SegmentedControl, Stack, Table, Text, TextInput, Textarea } from '@mantine/core'
-import { IconDots } from '@tabler/icons-react'
+import { IconDots, IconPrinter } from '@tabler/icons-react'
 import { MapContainer, TileLayer, CircleMarker, Circle, Tooltip, useMap } from 'react-leaflet'
 import { latLngBounds } from 'leaflet'
 import { useData } from '../data/session'
@@ -68,6 +68,9 @@ export function AttendanceUserPage() {
       <PageTitle title={`${userName(userId)}の勤怠`} back={`/attendance?month=${month}`}>
         <UserSelect value={userId} onChange={(v) => navigate(`/attendance/${v}?month=${month}`)} allLabel={null} />
         <MonthSelect value={month} onChange={(v) => setParams({ month: v }, { replace: true })} />
+        <Button component={Link} to={`/attendance/${userId}/print?month=${month}`} variant="default" leftSection={<IconPrinter size={16} />}>
+          PDF
+        </Button>
       </PageTitle>
       {data && (
         <Group gap="xl">

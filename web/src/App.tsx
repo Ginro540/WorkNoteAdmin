@@ -9,6 +9,7 @@ import { Layout } from './pages/Layout'
 import { HomePage } from './pages/HomePage'
 import {
   AttendancePage,
+  AttendancePrintPage,
   AttendanceUserPage,
   CategoriesPage,
   CompanyPage,
@@ -71,6 +72,14 @@ function Gate() {
           element={
             <Suspense fallback={<Center h="100%"><Loader /></Center>}>
               <EstimatePrintPage />
+            </Suspense>
+          }
+        />
+        <Route
+          path="/attendance/:uid/print"
+          element={
+            <Suspense fallback={<Center h="100%"><Loader /></Center>}>
+              <AttendancePrintPage />
             </Suspense>
           }
         />
